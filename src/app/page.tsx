@@ -120,7 +120,7 @@ export default function Home() {
             {/* Subtitle */}
             <div className="max-w-2xl mx-auto mb-12 animate-fade-up delay-2">
               <p className="text-lg sm:text-xl text-gray-400 leading-relaxed">
-                Discover AI use cases tailored to THE·TEAM&apos;s business lines. Powered by a 30-solution intelligence library, scored across value, risk, and complexity.
+                Discover AI use cases tailored to your business. Powered by a 30-solution intelligence library, scored across value, risk, and complexity.
               </p>
             </div>
 
@@ -189,7 +189,7 @@ export default function Home() {
                   </div>
                   <h3 className="text-xl font-semibold text-center mb-4">Our Engine Matches</h3>
                   <p className="text-gray-400 text-center">
-                    Our engine matches your profile against 30 THE·TEAM-specific AI solutions, evaluating fit and impact.
+                    Our engine matches your profile against 30 agency-specific AI solutions, evaluating fit and impact.
                   </p>
                 </div>
               </div>

@@ -243,7 +243,7 @@ export default function AssessmentPage() {
               Analyzing your responses...
             </p>
             <p className="text-lg text-slate-400 opacity-0 animate-fade-up" style={{ animationDelay: '1s' }}>
-              Matching against 30 THE·TEAM use cases...
+              Matching against 30 enterprise use cases...
             </p>
             <p className="text-lg text-slate-400 opacity-0 animate-fade-up" style={{ animationDelay: '2s' }}>
               Scoring value, risk & complexity...
@@ -322,22 +322,26 @@ export default function AssessmentPage() {
             </div>
           </div>
 
-          {/* Back button */}
-          {currentQuestion > 0 && (
-            <button
-              onClick={handlePreviousQuestion}
-              className="text-slate-300 hover:text-white transition-colors px-4 py-2"
-              aria-label="Go to previous question"
-            >
-              ← Back
-            </button>
-          )}
         </div>
       </div>
 
       {/* Main content */}
       <div className="flex-1 overflow-auto">
         <div className="max-w-4xl mx-auto px-4 py-12 md:py-16">
+          {/* Previous question button */}
+          {currentQuestion > 0 && (
+            <div className={`mb-6 transition-all duration-500 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+              <button
+                onClick={handlePreviousQuestion}
+                className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors"
+                aria-label="Go to previous question"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                Previous question
+              </button>
+            </div>
+          )}
+
           {/* Question header */}
           <div className={`mb-12 transition-all duration-500 ${isTransitioning ? 'opacity-0 translate-x-4' : 'opacity-100 translate-x-0'}`}>
             <div className="flex items-start gap-4 mb-6">
@@ -367,7 +371,7 @@ export default function AssessmentPage() {
               >
                 <button
                   onClick={() => handleSelectOption(option.id)}
-                  className={`w-full p-6 rounded-xl border-2 transition-all duration-300 transform hover:scale-105 active:scale-95 text-left ${
+                  className={`w-full h-full p-6 rounded-xl border-2 transition-all duration-300 transform hover:scale-105 active:scale-95 text-left flex flex-col ${
                     selectedOption === option.id
                       ? 'border-pink-500 bg-pink-500/10 shadow-lg shadow-pink-500/50 scale-105'
                       : 'border-slate-600 bg-slate-800/50 hover:border-slate-500 hover:bg-slate-800'
@@ -377,25 +381,13 @@ export default function AssessmentPage() {
                   <div className="font-bold text-white text-lg mb-2">
                     {option.label}
                   </div>
-                  <p className="text-slate-300 text-sm">
+                  <p className="text-slate-300 text-sm flex-1">
                     {option.description}
                   </p>
                 </button>
               </div>
             ))}
           </div>
-
-          {/* Next/Results button */}
-          {selectedOption && (
-            <div className="flex justify-end animate-fade-up">
-              <button
-                onClick={handleNextQuestion}
-                className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-lg shadow-pink-500/50"
-              >
-                {isLastQuestion ? 'See My Results' : 'Next Question'}
-              </button>
-            </div>
-          )}
 
           {/* Hint text */}
           {!selectedOption && (

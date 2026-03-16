@@ -21,7 +21,7 @@ export interface Question {
 export const questions: Question[] = [
   {
     id: 1,
-    question: "Which THE·TEAM business line are you exploring AI opportunities for?",
+    question: "Which your business business line are you exploring AI opportunities for?",
     subtitle: "Select the team closest to where you see the biggest opportunity",
     options: [
       {
@@ -374,7 +374,7 @@ export const questions: Question[] = [
       {
         id: "ai-aggressive",
         label: "Aggressive — want to lead the industry in AI-powered delivery",
-        description: "We want AI to be THE reason clients choose THE·TEAM",
+        description: "We want AI to be THE reason clients choose your business",
         icon: "🔥",
         tags: ["ai-aggressive", "build-proprietary", "productized-service"],
         weights: { valuePreference: 0, riskTolerance: 2, complexityTolerance: 2 }
@@ -545,7 +545,7 @@ export const questions: Question[] = [
       },
       {
         id: "scope-agency",
-        label: "Agency-wide transformation — change how THE·TEAM operates",
+        label: "Agency-wide transformation — change how your business operates",
         description: "AI embedded in every workflow, every team, every client engagement",
         icon: "🌍",
         tags: ["agency-wide", "timeline-transformational", "build-proprietary"],

@@ -17,7 +17,7 @@ export default function ResultsPage() {
 
   // Extract profile data from answers
   const extractProfileData = (answers: any[]) => {
-    let businessLine = 'THE·TEAM'
+    let businessLine = 'Your Business'
     let dataMaturity = 'Developing'
     let strategicPriority = 'AI Optimization'
 
@@ -85,7 +85,7 @@ export default function ResultsPage() {
     const summary = recommendations.map((rec, i) => (
       `${i + 1}. ${rec.name} (${rec.matchPercentage}% match)\n   ${rec.valueHeadline}\n   Value: ${rec.scores.value}/5 | Risk: ${rec.scores.risk}/5 | Complexity: ${rec.scores.complexity}/5`
     )).join('\n\n')
-    const text = `Seaway AI Opportunity Map — THE·TEAM\n${'─'.repeat(40)}\n\n${summary}\n\nPowered by Seaway AI`
+    const text = `Seaway AI Opportunity Map\n${'─'.repeat(40)}\n\n${summary}\n\nPowered by Seaway AI`
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -159,7 +159,7 @@ export default function ResultsPage() {
               Your <span className="gradient-text">AI Opportunity Map</span>
             </h1>
             <p className="text-xl text-gray-400 mb-8 max-w-2xl">
-              Based on your THE·TEAM profile, here are your 5 highest-impact AI use cases
+              Based on your profile, here are your 5 highest-impact AI use cases
               tailored to your business line and strategic priorities.
             </p>
 
