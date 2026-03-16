@@ -83,7 +83,7 @@ export default function ResultsPage() {
 
   const handleCopyResults = useCallback(() => {
     const summary = recommendations.map((rec, i) => (
-      `${i + 1}. ${rec.name} (${rec.matchPercentage}% match)\n   ${rec.valueHeadline}\n   Value: ${rec.scores.value}/5 | Risk: ${rec.scores.risk}/5 | Complexity: ${rec.scores.complexity}/5`
+      `${i + 1}. ${rec.name} (${rec.matchPercentage}% match)\n   ${rec.valueHeadline}\n   Value: ${rec.scores.value}/5 | Risk: ${rec.scores.risk}/5 | Complexity: ${rec.scores.complexity}/5\n   Time to Value: ${rec.timeToValue}\n   Key Metrics: ${rec.successMetrics.join('; ')}`
     )).join('\n\n')
     const text = `Seaway AI Opportunity Map\n${'─'.repeat(40)}\n\n${summary}\n\nPowered by Seaway AI`
     navigator.clipboard.writeText(text).then(() => {
@@ -208,6 +208,8 @@ export default function ResultsPage() {
                       [rec.id]: tab,
                     }))
                   }
+                  recommendations={recommendations}
+                  allUseCases={useCases}
                 />
               </div>
             ))}
@@ -254,6 +256,8 @@ interface RecommendationCardProps {
   onToggle: () => void
   activeTab: 'overview' | 'detail'
   onTabChange: (tab: 'overview' | 'detail') => void
+  recommendations: ScoredUseCase[]
+  allUseCases: typeof useCases
 }
 
 function RecommendationCard({
@@ -263,6 +267,8 @@ function RecommendationCard({
   onToggle,
   activeTab,
   onTabChange,
+  recommendations,
+  allUseCases,
 }: RecommendationCardProps) {
   return (
     <div
@@ -373,6 +379,7 @@ function RecommendationCard({
             {/* Overview Tab */}
             {activeTab === 'overview' && (
               <div className="space-y-6 animate-fade-up">
+                {/* Solution + Why It Matters */}
                 <div>
                   <h4 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
                     <span className="text-xl">📋</span> Solution Type
@@ -393,6 +400,66 @@ function RecommendationCard({
                     and {recommendation.scores.complexity <= 2 ? 'low implementation complexity' : recommendation.scores.complexity <= 3 ? 'manageable complexity' : 'significant but worthwhile complexity'}.
                   </p>
                 </div>
+
+                {/* Key Metrics Bar */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Time to Value</p>
+                    <p className="text-lg font-bold text-white">{recommendation.timeToValue}</p>
+                  </div>
+                  <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Key Stakeholders</p>
+                    <p className="text-sm text-gray-300 leading-snug">{recommendation.stakeholders}</p>
+                  </div>
+                  <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-500 mb-1">Category</p>
+                    <p className="text-sm text-gray-300">{recommendation.category.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}</p>
+                  </div>
+                </div>
+
+                {/* Success Metrics */}
+                <div>
+                  <h4 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                    <span className="text-xl">📊</span> Success Metrics
+                  </h4>
+                  <div className="space-y-2">
+                    {recommendation.successMetrics.map((metric, idx) => (
+                      <div key={idx} className="flex items-start gap-3">
+                        <div className="mt-1.5 w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" />
+                        <p className="text-gray-300 text-sm">{metric}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Case Study */}
+                <div className="bg-gradient-to-r from-pink-500/5 to-purple-500/5 border border-pink-500/20 rounded-xl p-5">
+                  <h4 className="text-sm font-semibold text-pink-400 mb-2 flex items-center gap-2">
+                    <span className="text-base">💡</span> Real-World Example
+                  </h4>
+                  <p className="text-gray-300 text-sm leading-relaxed italic">
+                    {recommendation.caseStudy}
+                  </p>
+                </div>
+
+                {/* Dependencies */}
+                {recommendation.dependencies.length > 0 && (
+                  <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4">
+                    <p className="text-sm font-semibold text-amber-400 mb-2 flex items-center gap-2">
+                      <span className="text-base">🔗</span> Recommended Prerequisites
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {recommendation.dependencies.map((depId) => {
+                        const dep = recommendations.find(r => r.id === depId) || allUseCases.find(uc => uc.id === depId)
+                        return (
+                          <span key={depId} className="text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200">
+                            {dep ? dep.name : depId}
+                          </span>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
