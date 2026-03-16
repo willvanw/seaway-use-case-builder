@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useCases } from '@/data/useCases'
 import { questions } from '@/data/questions'
@@ -13,6 +13,7 @@ export default function ResultsPage() {
   const [expandedCard, setExpandedCard] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<{ [key: string]: 'overview' | 'detail' }>({})
   const [showAll, setShowAll] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   // Extract profile data from answers
   const extractProfileData = (answers: any[]) => {
@@ -80,6 +81,17 @@ export default function ResultsPage() {
     }))
   }
 
+  const handleCopyResults = useCallback(() => {
+    const summary = recommendations.map((rec, i) => (
+      `${i + 1}. ${rec.name} (${rec.matchPercentage}% match)\n   ${rec.valueHeadline}\n   Value: ${rec.scores.value}/5 | Risk: ${rec.scores.risk}/5 | Complexity: ${rec.scores.complexity}/5`
+    )).join('\n\n')
+    const text = `Seaway AI Opportunity Map — THE·TEAM\n${'─'.repeat(40)}\n\n${summary}\n\nPowered by Seaway AI`
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }, [recommendations])
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
@@ -112,7 +124,23 @@ export default function ResultsPage() {
         <header className="border-b border-white/10 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
             <a href="/" className="text-2xl font-bold gradient-text hover:opacity-80 transition-opacity">Seaway</a>
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handleCopyResults}
+                className="inline-flex items-center gap-2 text-sm px-4 py-2 rounded-lg border border-white/10 text-gray-300 hover:border-pink-500/50 hover:text-pink-400 transition-all"
+              >
+                {copied ? (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
+                    Share Results
+                  </>
+                )}
+              </button>
               <button
                 onClick={() => router.push('/assess')}
                 className="text-sm text-gray-400 hover:text-pink-500 transition-colors"
@@ -249,9 +277,13 @@ function RecommendationCard({
         {/* Card Header */}
         <div className="flex flex-col md:flex-row md:items-start gap-6 mb-8">
           {/* Rank Badge */}
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 relative">
             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-500 to-purple-500 flex items-center justify-center font-bold text-2xl shadow-lg shadow-pink-500/30 animate-scale-pulse">
               {rank}
+            </div>
+            {/* Match % Badge */}
+            <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-emerald-500/90 text-[10px] font-bold text-white shadow-lg shadow-emerald-500/30 whitespace-nowrap">
+              {recommendation.matchPercentage}%
             </div>
           </div>
 
@@ -354,8 +386,11 @@ function RecommendationCard({
                     <span className="text-xl">🎯</span> Why It Matters
                   </h4>
                   <p className="text-gray-300 leading-relaxed">
-                    This use case aligns with your business line&apos;s workflows and data maturity.
-                    Implementation targets measurable impact on your core deliverables.
+                    {recommendation.detail.problem.split('.')[0]}.{' '}
+                    This {recommendation.category === 'operational-efficiency' ? 'operational improvement' : recommendation.category === 'commercial-product' ? 'commercial opportunity' : 'hybrid solution'}{' '}
+                    scored a {recommendation.matchPercentage}% match to your profile, with{' '}
+                    {recommendation.scores.value >= 4 ? 'high value potential' : 'solid value potential'}{' '}
+                    and {recommendation.scores.complexity <= 2 ? 'low implementation complexity' : recommendation.scores.complexity <= 3 ? 'manageable complexity' : 'significant but worthwhile complexity'}.
                   </p>
                 </div>
               </div>

@@ -6,6 +6,7 @@ export interface ScoredUseCase extends UseCase {
   tagMatchCount: number;
   weightedScore: number;
   matchReasons: string[];
+  matchPercentage: number;
 }
 
 /**
@@ -208,6 +209,7 @@ export function scoreUseCases(
       matchScore,
       tagMatchCount,
       weightedScore,
+      matchPercentage: 0, // placeholder, normalized after scoring
       matchReasons:
         matchReasons.length > 0
           ? matchReasons
@@ -215,10 +217,18 @@ export function scoreUseCases(
     };
   });
 
-  // Sort by weighted score descending and return top 5
-  return scoredUseCases
-    .sort((a, b) => b.weightedScore - a.weightedScore)
-    .slice(0, 5);
+  // Sort by weighted score descending
+  scoredUseCases.sort((a, b) => b.weightedScore - a.weightedScore);
+
+  // Normalize match percentage: top score = 97%, scale others relative
+  const topScore = scoredUseCases[0]?.weightedScore || 1;
+  scoredUseCases.forEach((uc) => {
+    // Map weighted score to 60-97% range (floor 60 so even #5 looks credible)
+    const ratio = uc.weightedScore / topScore;
+    uc.matchPercentage = Math.round(60 + ratio * 37);
+  });
+
+  return scoredUseCases.slice(0, 5);
 }
 
 /**

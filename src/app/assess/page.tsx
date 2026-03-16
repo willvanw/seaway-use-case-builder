@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { questions, type QuestionOption } from '@/data/questions'
 
@@ -14,6 +14,32 @@ export default function AssessmentPage() {
   const [showIntro, setShowIntro] = useState(true)
   const [isComplete, setIsComplete] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const autoAdvanceRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Restore progress from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem('seaway-progress')
+    if (saved) {
+      try {
+        const { question, answers: savedAnswers } = JSON.parse(saved)
+        if (savedAnswers?.length > 0 && question < questions.length) {
+          setAnswers(savedAnswers)
+          setCurrentQuestion(question)
+          setShowIntro(false)
+        }
+      } catch {}
+    }
+  }, [])
+
+  // Save progress to localStorage whenever answers change
+  useEffect(() => {
+    if (answers.length > 0 && !isComplete) {
+      localStorage.setItem('seaway-progress', JSON.stringify({
+        question: currentQuestion,
+        answers,
+      }))
+    }
+  }, [answers, currentQuestion, isComplete])
 
   // Reset selected option when question changes
   useEffect(() => {
@@ -49,14 +75,20 @@ export default function AssessmentPage() {
   }, [currentQuestion, selectedOption, showIntro, isAnalyzing])
 
   const handleSelectOption = useCallback((optionId: string) => {
+    // Clear any pending auto-advance
+    if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current)
     setSelectedOption(optionId)
+
+    // Auto-advance after 600ms
+    autoAdvanceRef.current = setTimeout(() => {
+      // Trigger next via a custom event so handleNextQuestion picks up the latest optionId
+      window.dispatchEvent(new CustomEvent('seaway-auto-advance', { detail: optionId }))
+    }, 600)
   }, [])
 
-  const handleNextQuestion = useCallback(() => {
-    if (!selectedOption) return
-
+  const advanceWithOption = useCallback((optionId: string) => {
     const selectedOpt = questions[currentQuestion].options.find(
-      (opt) => opt.id === selectedOption
+      (opt) => opt.id === optionId
     )
     if (!selectedOpt) return
 
@@ -64,17 +96,15 @@ export default function AssessmentPage() {
     setAnswers(newAnswers)
 
     if (currentQuestion === questions.length - 1) {
-      // Last question - show analyzing screen
       setIsComplete(true)
       setIsAnalyzing(true)
+      localStorage.removeItem('seaway-progress')
 
-      // After 4 seconds, store and redirect
       setTimeout(() => {
         localStorage.setItem('seaway-answers', JSON.stringify(newAnswers))
         router.push('/results')
       }, 4000)
     } else {
-      // Move to next question
       setDirection('forward')
       setIsTransitioning(true)
       setTimeout(() => {
@@ -82,7 +112,23 @@ export default function AssessmentPage() {
         setIsTransitioning(false)
       }, 400)
     }
-  }, [currentQuestion, selectedOption, answers, router])
+  }, [currentQuestion, answers, router])
+
+  // Listen for auto-advance events
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const optionId = (e as CustomEvent).detail
+      if (optionId) advanceWithOption(optionId)
+    }
+    window.addEventListener('seaway-auto-advance', handler)
+    return () => window.removeEventListener('seaway-auto-advance', handler)
+  }, [advanceWithOption])
+
+  const handleNextQuestion = useCallback(() => {
+    if (!selectedOption) return
+    if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current)
+    advanceWithOption(selectedOption)
+  }, [selectedOption, advanceWithOption])
 
   const handlePreviousQuestion = useCallback(() => {
     if (currentQuestion === 0) return
@@ -197,10 +243,10 @@ export default function AssessmentPage() {
               Analyzing your responses...
             </p>
             <p className="text-lg text-slate-400 opacity-0 animate-fade-up" style={{ animationDelay: '1s' }}>
-              Matching against 30 enterprise use cases...
+              Matching against 30 THE·TEAM use cases...
             </p>
             <p className="text-lg text-slate-400 opacity-0 animate-fade-up" style={{ animationDelay: '2s' }}>
-              Calculating value, risk & complexity scores...
+              Scoring value, risk & complexity...
             </p>
             <p className="text-lg text-slate-400 opacity-0 animate-fade-up" style={{ animationDelay: '3s' }}>
               Generating your recommendations...
@@ -241,11 +287,38 @@ export default function AssessmentPage() {
             <div className="text-sm text-slate-300 text-center mb-2">
               Question {currentQuestion + 1} of {questions.length}
             </div>
-            <div className="w-full bg-slate-700/50 rounded-full h-2 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all duration-500 ease-out"
-                style={{ width: `${progressPercentage}%` }}
-              />
+            <div className="w-full flex gap-1">
+              {questions.map((_, idx) => {
+                const isCompleted = idx < currentQuestion
+                const isCurrent = idx === currentQuestion
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => {
+                      if (isCompleted) {
+                        // Jump back to a completed question
+                        if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current)
+                        setDirection('backward')
+                        setIsTransitioning(true)
+                        setTimeout(() => {
+                          setCurrentQuestion(idx)
+                          setAnswers(answers.slice(0, idx))
+                          setIsTransitioning(false)
+                        }, 400)
+                      }
+                    }}
+                    className={`h-2 flex-1 rounded-full transition-all duration-300 ${
+                      isCompleted
+                        ? 'bg-gradient-to-r from-pink-500 to-purple-500 cursor-pointer hover:opacity-80'
+                        : isCurrent
+                          ? 'bg-gradient-to-r from-pink-500/60 to-purple-500/60'
+                          : 'bg-slate-700/50'
+                    }`}
+                    disabled={!isCompleted}
+                    aria-label={`Go to question ${idx + 1}`}
+                  />
+                )
+              })}
             </div>
           </div>
 
