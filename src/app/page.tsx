@@ -124,13 +124,19 @@ export default function Home() {
               </p>
             </div>
 
-            {/* CTA Button */}
-            <div className="animate-fade-up delay-3">
+            {/* CTA Buttons */}
+            <div className="animate-fade-up delay-3 flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/assess"
                 className="inline-block btn-primary text-lg px-10 py-5 rounded-2xl font-semibold hover:shadow-2xl transform transition-all duration-300"
               >
                 Begin Assessment
+              </Link>
+              <Link
+                href="/quiz"
+                className="inline-block btn-secondary text-lg px-10 py-5 rounded-2xl font-semibold"
+              >
+                Team Workstyle Quiz
               </Link>
             </div>
 
